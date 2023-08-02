@@ -7,6 +7,8 @@ use rand::seq::SliceRandom;
 
 use crate::card::{Card, Rank, Suit};
 
+use crate::pokerhand::Hand;
+
 #[derive(Debug)]
 pub struct NoCardsError;
 
@@ -34,11 +36,7 @@ impl Deck{
     pub fn deal_hand(&mut self) -> Result<Hand, NoCardsError> {
         let cards = self.deal_n(2)?;
 
-        if cards[0] > cards[1] {
-            Ok(Hand { first: cards[0], second: cards[1] })
-        } else {
-            Ok(Hand { first: cards[1], second: cards[0] })
-        }
+        Ok(Hand::new(cards[0], cards[1]))
     }
 
     pub fn deal_n(&mut self, num: u8) -> Result<Vec<Card>, NoCardsError> {
@@ -67,22 +65,5 @@ impl Display for Deck {
             f.write_char(' ')?;
         }
         Ok(())
-    }
-}
-
-pub struct Hand{
-    first: Card,
-    second: Card
-}
-
-impl From<&Hand> for String{
-    fn from(hand: &Hand) -> Self {
-        Into::<String>::into(&hand.first) + &Into::<String>::into(&hand.second)
-    }
-}
-
-impl Display for Hand{
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&Into::<String>::into(self))
     }
 }

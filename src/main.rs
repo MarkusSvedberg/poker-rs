@@ -1,7 +1,9 @@
 mod card;
+mod pokerhand;
+use crate::pokerhand::Hand;
 
 mod deck;
-use crate::deck::{Deck, Hand};
+use crate::deck::Deck;
 
 mod table;
 use crate::table::Table;
