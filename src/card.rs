@@ -10,8 +10,8 @@ pub enum Suit{
 }
 
 impl From<&Suit> for String {
-    fn from(value: &Suit) -> Self {
-        match value {
+    fn from(rank: &Suit) -> Self {
+        match rank {
             Suit::Hearts => String::from("h"),
             Suit::Diamonds => String::from("d"),
             Suit::Spades => String::from("s"),
@@ -27,7 +27,7 @@ impl Display for Suit {
 }
 
 #[derive(Copy, Clone, Debug, EnumIter)]
-pub enum Value{
+pub enum Rank{
     Ace,
     Two,
     Three,
@@ -43,27 +43,47 @@ pub enum Value{
     King
 }
 
-impl From<&Value> for String {
-    fn from(value: &Value) -> Self {
-        match value {
-            Value::Ace   => String::from("A"),
-            Value::Two   => String::from("2"),
-            Value::Three => String::from("3"),
-            Value::Four  => String::from("4"),
-            Value::Five  => String::from("5"),
-            Value::Six   => String::from("6"),
-            Value::Seven => String::from("7"),
-            Value::Eight => String::from("8"),
-            Value::Nine  => String::from("9"),
-            Value::Ten   => String::from("T"),
-            Value::Jack  => String::from("J"),
-            Value::Queen => String::from("Q"),
-            Value::King  => String::from("K"),
+impl From<&Rank> for String {
+    fn from(rank: &Rank) -> Self {
+        match rank {
+            Rank::Ace   => String::from("A"),
+            Rank::Two   => String::from("2"),
+            Rank::Three => String::from("3"),
+            Rank::Four  => String::from("4"),
+            Rank::Five  => String::from("5"),
+            Rank::Six   => String::from("6"),
+            Rank::Seven => String::from("7"),
+            Rank::Eight => String::from("8"),
+            Rank::Nine  => String::from("9"),
+            Rank::Ten   => String::from("T"),
+            Rank::Jack  => String::from("J"),
+            Rank::Queen => String::from("Q"),
+            Rank::King  => String::from("K"),
         }
     }
 }
 
-impl Display for Value {
+impl From<&Rank> for u8 {
+    fn from(rank: &Rank) -> Self {
+        match rank {
+            Rank::Ace   => 14,
+            Rank::Two   => 2,
+            Rank::Three => 3,
+            Rank::Four  => 4,
+            Rank::Five  => 5,
+            Rank::Six   => 6,
+            Rank::Seven => 7,
+            Rank::Eight => 8,
+            Rank::Nine  => 9,
+            Rank::Ten   => 10,
+            Rank::Jack  => 11,
+            Rank::Queen => 12,
+            Rank::King  => 13,
+        }
+    }
+}
+
+impl Display for Rank {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&Into::<String>::into(self))
     }
@@ -71,19 +91,33 @@ impl Display for Value {
 
 #[derive(Copy, Clone, Debug)]
 pub struct Card {
-    pub value: Value,
+    pub rank: Rank,
     pub suit: Suit,
 }
 
 impl Card {
-    pub fn new(value: Value, suit: Suit) -> Card {
-        Card { value, suit }
+    pub fn new(rank: Rank, suit: Suit) -> Card {
+        Card { rank, suit }
     }
 }
 
 impl From<&Card> for String {
     fn from(card: &Card) -> Self {
-        Into::<String>::into(&card.value) + &Into::<String>::into(&card.suit) 
+        Into::<String>::into(&card.rank) + &Into::<String>::into(&card.suit) 
+    }
+}
+
+impl PartialEq for Card {
+    fn eq(&self, other: &Self) -> bool {
+        Into::<u8>::into(&self.rank) == Into::<u8>::into(&other.rank)
+    }
+}
+
+impl PartialOrd for Card {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        let v1: u8 = (&self.rank).into();
+        let v2: u8 = (&other.rank).into();
+        v1.partial_cmp(&v2)
     }
 }
 
