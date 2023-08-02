@@ -17,6 +17,28 @@ impl Table{
         Table { flop: None, turn: None, river: None, trash: vec![] }
     }
 
+    pub fn get_cards(&self) -> Option<Vec<Card>>{
+        if let Some(flop) = self.flop {
+            let mut cards = Vec::new();
+
+            for c in flop{
+                cards.push(c);
+            }
+
+            if let Some(c) = self.turn{
+                cards.push(c)
+            }
+
+            if let Some(c) = self.river{
+                cards.push(c)
+            }
+
+            Some(cards)
+        } else {
+            None
+        }   
+    }
+
     pub fn deal_flop(&mut self, deck: &mut Deck) -> Result<(), NoCardsError>{
         let flop: Vec<Card> = self.deal_and_burn_n(deck, 3)?;
         self.flop = Some([flop[0], flop[1], flop[2]]);
@@ -46,25 +68,15 @@ impl Table{
 
 impl From<&Table> for String{
     fn from(table: &Table) -> Self {
-        if let Some(flop) = table.flop {
+        if let Some(cards) = table.get_cards(){
             let mut text = String::from("");
-
-            for c in flop{
+            for c in cards {
                 text += &Into::<String>::into(&c);
             }
-
-            if let Some(c) = table.turn{
-                text += &Into::<String>::into(&c);
-            }
-
-            if let Some(c) = table.river{
-                text += &Into::<String>::into(&c);
-            }
-
             text
         } else {
             String::from("No cards dealt")
-        }   
+        }
     }
 }
 

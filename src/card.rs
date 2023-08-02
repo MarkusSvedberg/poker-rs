@@ -1,7 +1,7 @@
 use std::fmt::Display;
 use strum_macros::EnumIter;
 
-#[derive(Copy, Clone, Debug, EnumIter)]
+#[derive(Copy, Clone, Debug, EnumIter, PartialEq, Eq)]
 pub enum Suit{
     Hearts,
     Diamonds,
@@ -26,7 +26,7 @@ impl Display for Suit {
     }
 }
 
-#[derive(Copy, Clone, Debug, EnumIter)]
+#[derive(Copy, Clone, Debug, EnumIter, PartialEq, Eq)]
 pub enum Rank{
     Ace,
     Two,
@@ -63,8 +63,8 @@ impl From<&Rank> for String {
     }
 }
 
-impl From<&Rank> for u8 {
-    fn from(rank: &Rank) -> Self {
+impl From<Rank> for u8 {
+    fn from(rank: Rank) -> Self {
         match rank {
             Rank::Ace   => 14,
             Rank::Two   => 2,
@@ -109,17 +109,25 @@ impl From<&Card> for String {
 
 impl PartialEq for Card {
     fn eq(&self, other: &Self) -> bool {
-        Into::<u8>::into(&self.rank) == Into::<u8>::into(&other.rank)
+        self.rank == other.rank && self.suit == other.suit
     }
 }
 
 impl PartialOrd for Card {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        let v1: u8 = (&self.rank).into();
-        let v2: u8 = (&other.rank).into();
+        let v1: u8 = self.rank.into();
+        let v2: u8 = other.rank.into();
         v1.partial_cmp(&v2)
     }
 }
+
+impl Ord for Card {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.partial_cmp(other).expect("Uncomparable value of cards??")
+    }
+}
+
+impl Eq for Card {}
 
 impl Display for Card {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

@@ -1,6 +1,6 @@
 mod card;
 mod pokerhand;
-use crate::pokerhand::Hand;
+use crate::pokerhand::{Hand, PokerHand};
 
 mod deck;
 use crate::deck::Deck;
@@ -12,11 +12,9 @@ fn main() {
     let mut deck = Deck::new();
     deck.shuffle();
 
-    println!("Deck: \n{deck}");
-    println!("------------------------------");
-
     let hand: Hand = deck.deal_hand().expect("Couldn't deal hand");
     println!("Hand: {}", hand);
+    println!("------------------------------");
 
     let mut table = Table::new();
     println!("Table before dealing: {}", table);
@@ -28,4 +26,7 @@ fn main() {
 
     table.deal_river(&mut deck).expect("Couldn't deal river");
     println!("Table after dealing river: {}", table);
+
+    println!("------------------------------");
+    println!("Achieved hand: {}", PokerHand::new(&hand, &table))
 }
