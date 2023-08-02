@@ -1,0 +1,75 @@
+use std::fmt::Display;
+
+use crate::card::Card;
+
+use crate::deck::{Deck, NoCardsError};
+
+pub struct Table{
+    flop: Option<[Card; 3]>,
+    turn:  Option<Card>,
+    river: Option<Card>,
+
+    trash: Vec<Card>,
+}
+
+impl Table{
+    pub fn new() -> Table{
+        Table { flop: None, turn: None, river: None, trash: vec![] }
+    }
+
+    pub fn deal_flop(&mut self, deck: &mut Deck) -> Result<(), NoCardsError>{
+        let flop: Vec<Card> = self.deal_and_burn_n(deck, 3)?;
+        self.flop = Some([flop[0], flop[1], flop[2]]);
+        Ok(())
+    }
+
+    pub fn deal_turn(&mut self, deck: &mut Deck) -> Result<(), NoCardsError>{
+        let turn: Vec<Card> = self.deal_and_burn_n(deck, 1)?;
+        self.turn = Some(turn[0]);
+        Ok(())
+    }
+
+    pub fn deal_river(&mut self, deck: &mut Deck) -> Result<(), NoCardsError>{
+        let river: Vec<Card> = self.deal_and_burn_n(deck, 1)?;
+        self.river = Some(river[0]);
+        Ok(())
+    }
+
+    fn deal_and_burn_n(&mut self, deck: &mut Deck, n: u8) -> Result<Vec<Card>, NoCardsError> {
+        let burn = deck.deal_n(n)?;
+        let deal = deck.deal_n(n)?;
+
+        self.trash.extend(burn);
+        Ok(deal)   
+    }
+}
+
+impl From<&Table> for String{
+    fn from(table: &Table) -> Self {
+        if let Some(flop) = table.flop {
+            let mut text = String::from("");
+
+            for c in flop{
+                text += &Into::<String>::into(&c);
+            }
+
+            if let Some(c) = table.turn{
+                text += &Into::<String>::into(&c);
+            }
+
+            if let Some(c) = table.river{
+                text += &Into::<String>::into(&c);
+            }
+
+            text
+        } else {
+            String::from("No cards dealt")
+        }   
+    }
+}
+
+impl Display for Table{
+fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    f.write_str(&Into::<String>::into(self))
+}
+}

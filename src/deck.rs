@@ -31,23 +31,6 @@ impl Deck{
         self.cards.shuffle(&mut thread_rng());
     }
 
-    pub fn draw(&mut self) -> Option<Card>{
-        self.cards.pop()
-    }
-
-    pub fn deal_n(&mut self, num: u8) -> Result<Vec<Card>, NoCardsError> {
-        let mut cards = Vec::<Card>::new();
-        for _ in 0..num {
-            if let Some(card) = self.draw() {
-                cards.push(card);
-            } else {
-                return Err(NoCardsError);
-            }
-        }
-
-        Ok(cards)
-    }
-
     pub fn deal_hand(&mut self) -> Result<Hand, NoCardsError> {
         let cards = self.deal_n(2)?;
 
@@ -57,6 +40,24 @@ impl Deck{
             Ok(Hand { first: cards[1], second: cards[0] })
         }
     }
+
+    pub fn deal_n(&mut self, num: u8) -> Result<Vec<Card>, NoCardsError> {
+        let mut cards = Vec::<Card>::new();
+        for _ in 0..num {
+            if let Some(card) = self.deal_one() {
+                cards.push(card);
+            } else {
+                return Err(NoCardsError);
+            }
+        }
+
+        Ok(cards)
+    }
+
+    fn deal_one(&mut self) -> Option<Card>{
+        self.cards.pop()
+    }
+
 }
 
 impl Display for Deck {
