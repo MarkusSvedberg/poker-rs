@@ -1,6 +1,9 @@
+use std::collections::HashMap;
+use strum::IntoEnumIterator;
+
 mod card;
 mod pokerhand;
-use crate::pokerhand::{Hand, PokerHand};
+use crate::pokerhand::{Hand, PokerHand, HandType};
 
 mod deck;
 use crate::deck::Deck;
@@ -9,7 +12,11 @@ mod table;
 use crate::table::Table;
 
 fn main() {
-    let mut best: Option<PokerHand> = None;
+    let mut hands_count: HashMap<HandType, usize> = HashMap::new();
+
+    for handtype in HandType::iter() {
+        hands_count.insert(handtype, 0);
+    }
 
     for _ in 0..5000 {
         let mut deck = Deck::new();
@@ -24,14 +31,8 @@ fn main() {
         
         let result = PokerHand::new(&hand, &table);
 
-        if let Some(current) = &best {
-            if current.handtype.partial_cmp(&result.handtype).expect("NaN??").is_lt() {
-                best = Some(result);
-            }
-        } else {
-            best = Some(result);
-        }
+        *hands_count.get_mut(&result.handtype).expect("New hand type?!") += 1;
     }
 
-    println!("Best hand found: {}", best.expect("No hand found?!"));
+    println!("Number of hands found: {:#?}", hands_count);
 }

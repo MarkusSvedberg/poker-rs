@@ -31,7 +31,7 @@ impl Display for Hand{
     }
 }
 
-#[derive(Copy, Clone, PartialEq, PartialOrd, strum_macros::Display)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Hash, strum_macros::EnumIter, strum_macros::Display)]
 pub enum HandType{
     HighCard,
     Pair,
