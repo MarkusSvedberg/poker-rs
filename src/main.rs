@@ -9,24 +9,29 @@ mod table;
 use crate::table::Table;
 
 fn main() {
-    let mut deck = Deck::new();
-    deck.shuffle();
+    let mut best: Option<PokerHand> = None;
 
-    let hand: Hand = deck.deal_hand().expect("Couldn't deal hand");
-    println!("Hand: {}", hand);
-    println!("------------------------------");
+    for _ in 0..5000 {
+        let mut deck = Deck::new();
+        deck.shuffle();
+        
+        let hand: Hand = deck.deal_hand().expect("Couldn't deal hand");
+        let mut table = Table::new();
+        
+        table.deal_flop(&mut deck).expect("Couldn't deal flop");
+        table.deal_turn(&mut deck).expect("Couldn't deal turn");
+        table.deal_river(&mut deck).expect("Couldn't deal river");
+        
+        let result = PokerHand::new(&hand, &table);
 
-    let mut table = Table::new();
-    println!("Table before dealing: {}", table);
-    table.deal_flop(&mut deck).expect("Couldn't deal flop");
-    println!("Table after dealing flop: {}", table);
+        if let Some(current) = &best {
+            if current.handtype.partial_cmp(&result.handtype).expect("NaN??").is_lt() {
+                best = Some(result);
+            }
+        } else {
+            best = Some(result);
+        }
+    }
 
-    table.deal_turn(&mut deck).expect("Couldn't deal turn");
-    println!("Table after dealing turn: {}", table);
-
-    table.deal_river(&mut deck).expect("Couldn't deal river");
-    println!("Table after dealing river: {}", table);
-
-    println!("------------------------------");
-    println!("Achieved hand: {}", PokerHand::new(&hand, &table))
+    println!("Best hand found: {}", best.expect("No hand found?!"));
 }

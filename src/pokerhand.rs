@@ -31,8 +31,8 @@ impl Display for Hand{
     }
 }
 
-#[derive(PartialEq, PartialOrd, strum_macros::Display)]
-enum HandType{
+#[derive(Copy, Clone, PartialEq, PartialOrd, strum_macros::Display)]
+pub enum HandType{
     HighCard,
     Pair,
     TwoPair,
@@ -46,8 +46,8 @@ enum HandType{
 }
 
 pub struct PokerHand{
-    handtype: HandType,
-    hand: Vec<Card>
+    pub handtype: HandType,
+    pub hand: Vec<Card>
 }
 
 impl Display for PokerHand{
@@ -68,15 +68,16 @@ impl PokerHand{
             allcards.push(hand.first);
             allcards.push(hand.second);
 
-            let mut cards = vec![Card::new(Rank::Nine, Suit::Clubs),
-                                        Card::new(Rank::King, Suit::Clubs),
-                                        Card::new(Rank::Queen, Suit::Clubs),
-                                        Card::new(Rank::Jack, Suit::Clubs), 
-                                        Card::new(Rank::Ten, Suit::Clubs),
-                                        Card::new(Rank::Ace, Suit::Hearts),
-                                        Card::new(Rank::Two, Suit::Spades)];
+            /* let mut cards = vec![Card::new(Rank::Seven, Suit::Spades),
+                                            Card::new(Rank::Six, Suit::Spades),
+                                            Card::new(Rank::Ace, Suit::Hearts),
+                                            Card::new(Rank::Three, Suit::Hearts), 
+                                            Card::new(Rank::Five, Suit::Hearts),
+                                            Card::new(Rank::Four, Suit::Hearts),
+                                            Card::new(Rank::Two, Suit::Hearts)];
+            pokerhand_from_seven(&mut cards) */
 
-            pokerhand_from_seven(&mut cards)
+            pokerhand_from_seven(&mut allcards)
 
         } else {
             unreachable!("No cards on the table?");
@@ -192,6 +193,7 @@ fn check_straight(cards: &Vec<Card>) -> Option<PokerHand> {
             hand_cards.push(c1);
         }
 
+        
         if c1 != c2 && (Into::<u8>::into(c2.rank) + 1u8) == c1.rank.into() {
             hand_cards.push(c2);
 
@@ -201,6 +203,9 @@ fn check_straight(cards: &Vec<Card>) -> Option<PokerHand> {
 
         if hand_cards.len() == 5 {
             return Some(PokerHand { handtype: HandType::Straight, hand: hand_cards });
+        } else if hand_cards.len() == 4 && c2.rank == Rank::Two && cards[0].rank == Rank::Ace {
+            hand_cards.push(cards[0]);
+            return Some(PokerHand { handtype: HandType::Straight, hand: hand_cards });
         }
     }
     None
@@ -208,7 +213,7 @@ fn check_straight(cards: &Vec<Card>) -> Option<PokerHand> {
 
 fn check_flush(cards: &Vec<Card>) -> Option<PokerHand> {
     let mut hand_cards: Vec<Card>= vec![];
-    let mut suit_count = [0, 0, 0, 0];
+    let mut suit_count: [i32; 4] = [0, 0, 0, 0];
     for c in cards{
         match c.suit {
             Suit::Hearts    => suit_count[0] += 1,
@@ -230,6 +235,9 @@ fn check_flush(cards: &Vec<Card>) -> Option<PokerHand> {
         if c.suit == suit {
             hand_cards.push(*c);
         }
+        if hand_cards.len() == 5 {
+            break; 
+        }
     }
 
     Some(PokerHand { handtype: HandType::Flush, hand: hand_cards })
@@ -247,25 +255,20 @@ fn check_full_house(cards: &Vec<Card>) -> Option<PokerHand>{
                 }
             }
         }
-    } else {
-        return None;
     }
 
     None
 }
 
-fn check_straight_flush(cards: &Vec<Card>) -> Option<PokerHand> {
-    if let Some(hand1) = check_straight(cards) {
-        if let Some(hand2) = check_flush(cards) {
-            for c in &hand1.hand {
-                if !&hand2.hand.contains(&c) {
-                    return None;
-                }
-            }
-            return Some( PokerHand { handtype: HandType::StraightFlush, hand: hand1.hand })
+fn check_straight_flush(cards: &Vec<Card>) -> Option<PokerHand> {    
+    if let Some(hand2) = check_flush(&cards) {
+        let flush_suit = hand2.hand[0].suit;
+        let suited_cards = cards.to_owned().into_iter().filter(|c| c.suit == flush_suit).collect();
+        if let Some(hand1) = check_straight(&suited_cards) {
+            return Some(PokerHand { handtype: HandType::StraightFlush, hand: hand1.hand});
         }
     }
-
+    
     None
 }
 
