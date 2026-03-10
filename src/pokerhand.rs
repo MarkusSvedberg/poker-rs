@@ -4,6 +4,7 @@ use crate::card::{Card, Suit, Rank};
 use crate::table::Table;
 
 
+#[derive(PartialEq, Eq, Debug)]
 pub struct Hand{
     first: Card,
     second: Card

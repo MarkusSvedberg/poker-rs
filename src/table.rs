@@ -1,10 +1,28 @@
+use std::collections::HashMap;
 use std::fmt::Display;
 
-use crate::card::Card;
+use strum::IntoEnumIterator;
 
+use crate::card::Card;
+use crate::player::Player;
 use crate::deck::{Deck, NoCardsError};
 
+#[derive(PartialEq, Eq, Hash, Debug, Clone, Copy, strum_macros::EnumIter)]
+pub enum Seat {
+    UTG,
+    UTG2,
+    UTG3,
+    LJ,
+    HJ,
+    CO,
+    BTN,
+    SB,
+    BB,
+}
+
 pub struct Table{
+    pub players: HashMap<Seat, Player>,
+    
     flop: Option<[Card; 3]>,
     turn:  Option<Card>,
     river: Option<Card>,
@@ -14,7 +32,7 @@ pub struct Table{
 
 impl Table{
     pub fn new() -> Table{
-        Table { flop: None, turn: None, river: None, trash: vec![] }
+        Table { players: HashMap::new(), flop: None, turn: None, river: None, trash: vec![] }
     }
 
     pub fn get_cards(&self) -> Option<Vec<Card>>{

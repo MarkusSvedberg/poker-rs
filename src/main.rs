@@ -9,14 +9,37 @@ mod deck;
 use crate::deck::Deck;
 
 mod table;
-use crate::table::Table;
+use crate::table::{Seat, Table};
+
+mod player;
+use crate::player::Player;
+
+fn add_player(table: &mut Table, player: Player) -> Option<Seat> {
+    for seat in Seat::iter() {
+        if table.players.get(&seat) == None {
+            table.players.insert(seat, player);
+            return Some(seat);
+        }
+    }
+
+    None
+}
 
 fn main() {
+    let mut table = Table::new();
+
+    for i in 0..9 {
+        let Seat = add_player(&mut table, Player{ name: String::from("Player ") + &i.to_string(), chips: 500, hand: None }).unwrap();
+    }
+
+    return;
     let mut hands_count: HashMap<HandType, usize> = HashMap::new();
 
     for handtype in HandType::iter() {
         hands_count.insert(handtype, 0);
     }
+
+    
 
     for _ in 0..5000 {
         let mut deck = Deck::new();
